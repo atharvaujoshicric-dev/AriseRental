@@ -65,7 +65,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
         <div>
           <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500">Configuration & Inputs</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Choose a carpet area preset or enter custom values below</p>
+          <p class="text-xs text-slate-400 mt-0.5">Select a carpet area option and adjust rent, package value, or appreciation below</p>
         </div>
         <span class="text-xs bg-emerald-50 text-emerald-700 font-medium px-2.5 py-1 rounded-full border border-emerald-200 self-start sm:self-auto">
           Auto-Calculating
@@ -83,14 +83,7 @@
             <option value="212">212 sq.ft (Option 1)</option>
             <option value="219">219 sq.ft (Option 2)</option>
             <option value="235">235 sq.ft (Option 3)</option>
-            <option value="custom">Custom Carpet Area...</option>
           </select>
-          <div id="customAreaWrapper" class="hidden pt-1.5">
-            <div class="relative">
-              <input type="number" id="customAreaInput" value="212" min="1" step="1" placeholder="Enter sq.ft" class="w-full pl-3 pr-12 py-1.5 text-sm font-semibold text-slate-900 border border-emerald-400 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" />
-              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">sq.ft</span>
-            </div>
-          </div>
           <p class="text-[11px] text-slate-400" id="activeAreaNote">Selected: 212 sq.ft</p>
         </div>
 
@@ -175,7 +168,7 @@
       <div class="p-4 sm:px-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/60">
         <div>
           <h3 class="text-base font-semibold text-slate-800" id="viewTitle">15-Year Growth & Income Breakdown</h3>
-          <p class="text-xs text-slate-500" id="viewSubtitle">Visualizing cumulative rental income and property appreciation for 212 sq.ft</p>
+          <p class="text-xs text-slate-500" id="viewSubtitle">Cumulative rental income vs. capital appreciation for 212 sq.ft</p>
         </div>
 
         <!-- View Switcher so everything isn't dumped at once -->
@@ -442,34 +435,16 @@
 
     // Event Listeners
     const carpetSelect = document.getElementById('carpetAreaSelect');
-    const customAreaWrapper = document.getElementById('customAreaWrapper');
-    const customAreaInput = document.getElementById('customAreaInput');
     const packageValueInput = document.getElementById('packageValueInput');
 
     carpetSelect.addEventListener('change', (e) => {
       const val = e.target.value;
       state.selectedPreset = val;
-
-      if (val === 'custom') {
-        customAreaWrapper.classList.remove('hidden');
-        state.area = parseFloat(customAreaInput.value) || 212;
-      } else {
-        customAreaWrapper.classList.add('hidden');
-        const preset = PRESETS[val];
-        state.area = preset.area;
-        state.price = preset.price;
-        packageValueInput.value = preset.price;
-        customAreaInput.value = preset.area;
-      }
+      const preset = PRESETS[val];
+      state.area = preset.area;
+      state.price = preset.price;
+      packageValueInput.value = preset.price;
       updateDashboard();
-    });
-
-    customAreaInput.addEventListener('input', (e) => {
-      const val = parseFloat(e.target.value);
-      if (!isNaN(val) && val > 0) {
-        state.area = val;
-        updateDashboard();
-      }
     });
 
     packageValueInput.addEventListener('input', (e) => {
@@ -556,8 +531,6 @@
     document.getElementById('resetBtn').addEventListener('click', () => {
       state = { ...DEFAULTS };
       carpetSelect.value = '212';
-      customAreaWrapper.classList.add('hidden');
-      customAreaInput.value = 212;
       packageValueInput.value = 3999700;
       document.getElementById('rentPerSqftInput').value = 80;
       document.getElementById('rentSlider').value = 80;
