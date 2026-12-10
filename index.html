@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real Estate Investment & Rental ROI Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    .table-container::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .table-container::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .table-container::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
+          <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          Property Rental & Appreciation Calculator
+        </h1>
+        <p class="text-slate-400 text-xs sm:text-sm mt-0.5">15-Year Projection • Escalates Rent Every 3 Years • Auto-Calculates Net Gain & Profit</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="resetBtn" class="px-3.5 py-2 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition cursor-pointer">
+          Reset Defaults
+        </button>
+        <button id="exportCsvBtn" class="px-3.5 py-2 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Global Controls & Unit Configurator -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Global Assumptions Card -->
+      <div class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500">Global Parameters</h2>
+            <span class="text-xs bg-emerald-50 text-emerald-700 font-medium px-2.5 py-0.5 rounded-full border border-emerald-200">Live Sync</span>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Rental Rate per Sq.Ft -->
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label for="rentPerSqft" class="text-sm font-medium text-slate-700">Base Monthly Rent (₹ / sq.ft)</label>
+                <span class="text-xs text-slate-400">Default: ₹80</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input type="range" id="rentSlider" min="20" max="300" step="1" value="80" class="w-full accent-emerald-600 cursor-pointer" />
+                <div class="relative w-28 shrink-0">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">₹</span>
+                  <input type="number" id="rentPerSqft" value="80" min="0" step="1" class="w-full pl-7 pr-2 py-1.5 text-sm font-semibold text-slate-900 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Property Appreciation (%) -->
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label for="appreciationRate" class="text-sm font-medium text-slate-700">Annual Property Appreciation (%)</label>
+                <span class="text-xs text-slate-400">Default: 7%</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input type="range" id="appreciationSlider" min="0" max="25" step="0.5" value="7" class="w-full accent-blue-600 cursor-pointer" />
+                <div class="relative w-28 shrink-0">
+                  <input type="number" id="appreciationRate" value="7" min="0" max="100" step="0.1" class="w-full pl-3 pr-7 py-1.5 text-sm font-semibold text-slate-900 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3-Year Rental Escalation (%) -->
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label for="escalationRate" class="text-sm font-medium text-slate-700">Rent Escalation Every 3 Years (%)</label>
+                <span class="text-xs text-slate-400">Default: 15%</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input type="range" id="escalationSlider" min="0" max="50" step="1" value="15" class="w-full accent-indigo-600 cursor-pointer" />
+                <div class="relative w-28 shrink-0">
+                  <input type="number" id="escalationRate" value="15" min="0" max="100" step="0.5" class="w-full pl-3 pr-7 py-1.5 text-sm font-semibold text-slate-900 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Formula Sync:</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input type="checkbox" id="strictExcelFormula" class="rounded text-emerald-600 focus:ring-emerald-500" />
+            <span title="In the original sheet, Unit 2 & 3 subtracted Unit 1's price for Capital Appreciation. Unchecked uses each unit's own package price (standard).">Exact Excel Cross-Ref Mode</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Package / Unit Configuration Cards -->
+      <div class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500">Unit Packages (Editable Carpet Area & Package Price)</h2>
+          <span class="text-xs text-slate-400">3 Options</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="unitCardsContainer">
+          <!-- Unit 1 -->
+          <div class="border-2 border-emerald-500/40 bg-emerald-50/30 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Option 1</span>
+              <span class="text-xs font-medium text-slate-500" id="yieldBadge0">Yield: 5.09%</span>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Carpet Area (sq.ft)</label>
+              <input type="number" data-unit="0" data-field="area" value="212" min="1" class="unit-input w-full px-3 py-1.5 text-sm font-semibold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Package Value (₹)</label>
+              <input type="number" data-unit="0" data-field="price" value="3999700" min="0" step="1000" class="unit-input w-full px-3 py-1.5 text-sm font-semibold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" />
+              <p class="text-[11px] text-slate-500 mt-1 font-medium" id="priceFormatted0">₹40.00 Lakhs</p>
+            </div>
+          </div>
+
+          <!-- Unit 2 -->
+          <div class="border-2 border-blue-500/40 bg-blue-50/30 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-100 px-2 py-0.5 rounded">Option 2</span>
+              <span class="text-xs font-medium text-slate-500" id="yieldBadge1">Yield: 5.09%</span>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Carpet Area (sq.ft)</label>
+              <input type="number" data-unit="1" data-field="area" value="219" min="1" class="unit-input w-full px-3 py-1.5 text-sm font-semibold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Package Value (₹)</label>
+              <input type="number" data-unit="1" data-field="price" value="4130800" min="0" step="1000" class="unit-input w-full px-3 py-1.5 text-sm font-semibold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+              <p class="text-[11px] text-slate-500 mt-1 font-medium" id="priceFormatted1">₹41.31 Lakhs</p>
+            </div>
+          </div>
+
+          <!-- Unit 3 -->
+          <div class="border-2 border-violet-500/40 bg-violet-50/30 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-violet-700 bg-violet-100 px-2 py-0.5 rounded">Option 3</span>
+              <span class="text-xs font-medium text-slate-500" id="yieldBadge2">Yield: 5.09%</span>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Carpet Area (sq.ft)</label>
+              <input type="number" data-unit="2" data-field="area" value="235" min="1" class="unit-input w-full px-3 py-1.5 text-sm font-semibold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-violet-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Package Value (₹)</label>
+              <input type="number" data-unit="2" data-field="price" value="4430300" min="0" step="1000" class="unit-input w-full px-3 py-1.5 text-sm font-semibold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-violet-500 outline-none" />
+              <p class="text-[11px] text-slate-500 mt-1 font-medium" id="priceFormatted2">₹44.30 Lakhs</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary KPI Comparison Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="summaryCards">
+      <!-- Populated dynamically by JS -->
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base font-semibold text-slate-800">15-Year Net Gain Trajectory</h3>
+            <p class="text-xs text-slate-500">Cumulative Rental Income + Capital Appreciation across all 3 options</p>
+          </div>
+        </div>
+        <div class="h-72">
+          <canvas id="netGainChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-semibold text-slate-800">Rental Income vs. Capital Appreciation</h3>
+            <p class="text-xs text-slate-500">Breakdown of wealth creation by year</p>
+          </div>
+          <select id="chartUnitSelector" class="text-xs font-medium border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="0">Option 1 (212 sq.ft)</option>
+            <option value="1">Option 2 (219 sq.ft)</option>
+            <option value="2">Option 3 (235 sq.ft)</option>
+          </select>
+        </div>
+        <div class="h-72">
+          <canvas id="breakdownChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed Year-by-Year Schedule Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h3 class="text-base font-semibold text-slate-800">Year-by-Year Cashflow & Valuation Schedule (Years 1 – 15)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Select a unit tab below to inspect exact annual figures matching your spreadsheet</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="inline-flex rounded-lg bg-slate-100 p-1 self-start sm:self-auto" role="tablist">
+          <button type="button" data-tab="0" class="tab-btn px-4 py-1.5 text-xs font-semibold rounded-md bg-white text-emerald-700 shadow-sm transition cursor-pointer">
+            Option 1 (212 sq.ft)
+          </button>
+          <button type="button" data-tab="1" class="tab-btn px-4 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            Option 2 (219 sq.ft)
+          </button>
+          <button type="button" data-tab="2" class="tab-btn px-4 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            Option 3 (235 sq.ft)
+          </button>
+        </div>
+      </div>
+
+      <div class="table-container overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <th class="py-3.5 px-4">Year</th>
+              <th class="py-3.5 px-4 text-right">Rent / Month</th>
+              <th class="py-3.5 px-4 text-right">Total Annual Rent</th>
+              <th class="py-3.5 px-4 text-right">Total Rental Income</th>
+              <th class="py-3.5 px-4 text-right">Property Value</th>
+              <th class="py-3.5 px-4 text-right">Capital Appreciation</th>
+              <th class="py-3.5 px-4 text-right bg-slate-100/70 text-slate-700">Net Gain</th>
+              <th class="py-3.5 px-4 text-right">Net Profit (vs Cost)</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleTableBody" class="divide-y divide-slate-100 text-sm">
+            <!-- Populated dynamically by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Default initial state matching Rental Calculation.xlsx
+    const DEFAULTS = {
+      rentPerSqft: 80,
+      appreciationRate: 7,
+      escalationRate: 15,
+      strictExcelFormula: false,
+      units: [
+        { name: 'Option 1', area: 212, price: 3999700, color: '#10b981', badgeBg: 'bg-emerald-100 text-emerald-800', border: 'border-emerald-500' },
+        { name: 'Option 2', area: 219, price: 4130800, color: '#3b82f6', badgeBg: 'bg-blue-100 text-blue-800', border: 'border-blue-500' },
+        { name: 'Option 3', area: 235, price: 4430300, color: '#8b5cf6', badgeBg: 'bg-violet-100 text-violet-800', border: 'border-violet-500' }
+      ]
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULTS));
+    let activeTab = 0;
+    let netGainChart = null;
+    let breakdownChart = null;
+
+    // Formatting utilities (Indian Numbering System)
+    function formatINR(num) {
+      if (isNaN(num)) return '₹0';
+      const isNeg = num < 0;
+      const absVal = Math.round(Math.abs(num));
+      const formatted = absVal.toLocaleString('en-IN');
+      return (isNeg ? '-₹' : '₹') + formatted;
+    }
+
+    function formatShortINR(num) {
+      if (isNaN(num)) return '₹0';
+      const isNeg = num < 0;
+      const abs = Math.abs(num);
+      let str = '';
+      if (abs >= 10000000) {
+        str = (abs / 10000000).toFixed(2) + ' Cr';
+      } else if (abs >= 100000) {
+        str = (abs / 100000).toFixed(2) + ' L';
+      } else {
+        str = Math.round(abs).toLocaleString('en-IN');
+      }
+      return (isNeg ? '-₹' : '₹') + str;
+    }
+
+    // Core calculation engine replicating the Excel formulas
+    function calculateUnitSchedule(unitIndex) {
+      const unit = state.units[unitIndex];
+      const basePriceForAppreciation = state.strictExcelFormula ? state.units[0].price : unit.price;
+      const rows = [];
+
+      let cumulativeRent = 0;
+      let prevPropertyValue = unit.price;
+
+      for (let year = 1; year <= 15; year++) {
+        // Rent escalates every 3 years: Years 1-3 base, Years 4-6 +15%, Years 7-9 +15%, etc.
+        const escalationSteps = Math.floor((year - 1) / 3);
+        const rentPerMonth = (unit.area * state.rentPerSqft) * Math.pow(1 + state.escalationRate / 100, escalationSteps);
+        const annualRent = rentPerMonth * 12;
+        cumulativeRent += annualRent;
+
+        const propertyValue = prevPropertyValue * (1 + state.appreciationRate / 100);
+        prevPropertyValue = propertyValue;
+
+        const capitalAppreciation = propertyValue - basePriceForAppreciation;
+        const netGain = cumulativeRent + capitalAppreciation;
+        const netProfit = netGain - unit.price;
+
+        rows.push({
+          year,
+          rentPerMonth,
+          annualRent,
+          cumulativeRent,
+          propertyValue,
+          capitalAppreciation,
+          netGain,
+          netProfit,
+          isEscalationYear: year > 1 && (year - 1) % 3 === 0
+        });
+      }
+
+      return rows;
+    }
+
+    // Update UI components
+    function updateDashboard() {
+      const allSchedules = [0, 1, 2].map(idx => calculateUnitSchedule(idx));
+
+      // Update unit cards formatted prices, yields & tab/dropdown labels
+      state.units.forEach((unit, idx) => {
+        document.getElementById(`priceFormatted${idx}`).textContent = formatShortINR(unit.price);
+        const year1AnnualRent = unit.area * state.rentPerSqft * 12;
+        const grossYield = unit.price > 0 ? ((year1AnnualRent / unit.price) * 100).toFixed(2) : '0.00';
+        document.getElementById(`yieldBadge${idx}`).textContent = `Yr 1 Yield: ${grossYield}%`;
+
+        // Update tab text
+        const tabBtn = document.querySelector(`.tab-btn[data-tab="${idx}"]`);
+        if (tabBtn) tabBtn.textContent = `${unit.name} (${unit.area} sq.ft)`;
+
+        // Update chart dropdown option
+        const opt = document.querySelector(`#chartUnitSelector option[value="${idx}"]`);
+        if (opt) opt.textContent = `${unit.name} (${unit.area} sq.ft)`;
+      });
+
+      // Render Summary Comparison Cards (10-Yr & 15-Yr Highlights)
+      const summaryContainer = document.getElementById('summaryCards');
+      summaryContainer.innerHTML = state.units.map((unit, idx) => {
+        const sched = allSchedules[idx];
+        const yr1 = sched[0];
+        const yr10 = sched[9];
+        const yr15 = sched[14];
+        const totalMultiple = unit.price > 0 ? ((yr15.netGain + unit.price) / unit.price).toFixed(2) : '0.00';
+
+        return `
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full" style="background-color: ${unit.color}"></span>
+                <h3 class="font-bold text-slate-800">${unit.name} • ${unit.area} sq.ft</h3>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${unit.badgeBg}">${totalMultiple}x Value</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 py-3 border-y border-slate-100 text-xs">
+              <div>
+                <p class="text-slate-400">Starting Rent / Mo</p>
+                <p class="text-sm font-bold text-slate-800 mt-0.5">${formatINR(yr1.rentPerMonth)}</p>
+              </div>
+              <div>
+                <p class="text-slate-400">15-Yr Property Value</p>
+                <p class="text-sm font-bold text-slate-800 mt-0.5">${formatShortINR(yr15.propertyValue)}</p>
+              </div>
+            </div>
+
+            <div class="mt-3 space-y-2 text-xs">
+              <div class="flex justify-between items-center">
+                <span class="text-slate-500">10-Year Net Gain:</span>
+                <span class="font-semibold text-slate-800">${formatINR(yr10.netGain)}</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-500 font-medium">10-Year Net Profit:</span>
+                <span class="font-bold ${yr10.netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatINR(yr10.netProfit)}</span>
+              </div>
+              <div class="pt-1.5 border-t border-dashed border-slate-200 flex justify-between items-center">
+                <span class="text-slate-500">15-Year Net Gain:</span>
+                <span class="font-semibold text-slate-900">${formatINR(yr15.netGain)}</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-600 font-semibold">15-Year Net Profit:</span>
+                <span class="text-sm font-bold ${yr15.netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatINR(yr15.netProfit)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Active Tab Table
+      renderTable(allSchedules[activeTab]);
+
+      // Update Charts
+      updateCharts(allSchedules);
+    }
+
+    function renderTable(schedule) {
+      const tbody = document.getElementById('scheduleTableBody');
+      tbody.innerHTML = schedule.map(row => {
+        const highlightRow = row.year === 10 || row.year === 15 ? 'bg-amber-50/60 font-medium' : 'hover:bg-slate-50/80';
+        const escalationBadge = row.isEscalationYear
+          ? `<span class="ml-1.5 text-[10px] font-semibold bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded border border-indigo-200">+${state.escalationRate}%</span>`
+          : '';
+        const milestoneBadge = (row.year === 10 || row.year === 15)
+          ? `<span class="ml-1.5 text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">Milestone</span>`
+          : '';
+
+        return `
+          <tr class="${highlightRow} transition">
+            <td class="py-3 px-4 font-semibold text-slate-800 whitespace-nowrap">Year ${row.year}${milestoneBadge}</td>
+            <td class="py-3 px-4 text-right text-slate-700 whitespace-nowrap">${formatINR(row.rentPerMonth)}${escalationBadge}</td>
+            <td class="py-3 px-4 text-right text-slate-700 whitespace-nowrap">${formatINR(row.annualRent)}</td>
+            <td class="py-3 px-4 text-right font-medium text-emerald-700 whitespace-nowrap">${formatINR(row.cumulativeRent)}</td>
+            <td class="py-3 px-4 text-right text-slate-700 whitespace-nowrap">${formatINR(row.propertyValue)}</td>
+            <td class="py-3 px-4 text-right font-medium text-blue-700 whitespace-nowrap">${formatINR(row.capitalAppreciation)}</td>
+            <td class="py-3 px-4 text-right font-bold text-slate-900 bg-slate-50/80 whitespace-nowrap">${formatINR(row.netGain)}</td>
+            <td class="py-3 px-4 text-right font-bold whitespace-nowrap ${row.netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatINR(row.netProfit)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateCharts(allSchedules) {
+      const labels = Array.from({ length: 15 }, (_, i) => `Yr ${i + 1}`);
+
+      // 1. Net Gain Comparison Line Chart
+      const netGainDatasets = state.units.map((unit, idx) => ({
+        label: `${unit.name} (${unit.area} sq.ft)`,
+        data: allSchedules[idx].map(r => Math.round(r.netGain)),
+        borderColor: unit.color,
+        backgroundColor: unit.color + '20',
+        borderWidth: 2.5,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        tension: 0.25
+      }));
+
+      if (netGainChart) {
+        netGainChart.data.datasets = netGainDatasets;
+        netGainChart.update();
+      } else {
+        const ctx1 = document.getElementById('netGainChart').getContext('2d');
+        netGainChart = new Chart(ctx1, {
+          type: 'line',
+          data: { labels, datasets: netGainDatasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${formatINR(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              y: {
+                ticks: { callback: val => formatShortINR(val), font: { size: 11 } },
+                grid: { color: '#f1f5f9' }
+              },
+              x: {
+                ticks: { font: { size: 11 } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Stacked Bar Breakdown Chart for Selected Unit
+      const selectedUnitIdx = parseInt(document.getElementById('chartUnitSelector').value, 10) || 0;
+      const selectedSchedule = allSchedules[selectedUnitIdx];
+
+      const breakdownDatasets = [
+        {
+          label: 'Total Rental Income',
+          data: selectedSchedule.map(r => Math.round(r.cumulativeRent)),
+          backgroundColor: '#10b981',
+          borderRadius: 4
+        },
+        {
+          label: 'Capital Appreciation',
+          data: selectedSchedule.map(r => Math.round(r.capitalAppreciation)),
+          backgroundColor: '#3b82f6',
+          borderRadius: 4
+        }
+      ];
+
+      if (breakdownChart) {
+        breakdownChart.data.datasets = breakdownDatasets;
+        breakdownChart.update();
+      } else {
+        const ctx2 = document.getElementById('breakdownChart').getContext('2d');
+        breakdownChart = new Chart(ctx2, {
+          type: 'bar',
+          data: { labels, datasets: breakdownDatasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${formatINR(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } },
+              y: {
+                stacked: true,
+                ticks: { callback: val => formatShortINR(val), font: { size: 11 } },
+                grid: { color: '#f1f5f9' }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // Event Listeners for Global Controls
+    function bindSliderAndInput(sliderId, inputId, stateKey) {
+      const slider = document.getElementById(sliderId);
+      const input = document.getElementById(inputId);
+
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value) || 0;
+        input.value = val;
+        state[stateKey] = val;
+        updateDashboard();
+      });
+
+      input.addEventListener('input', () => {
+        const val = parseFloat(input.value);
+        if (!isNaN(val) && val >= 0) {
+          slider.value = Math.min(parseFloat(slider.max), val);
+          state[stateKey] = val;
+          updateDashboard();
+        }
+      });
+    }
+
+    bindSliderAndInput('rentSlider', 'rentPerSqft', 'rentPerSqft');
+    bindSliderAndInput('appreciationSlider', 'appreciationRate', 'appreciationRate');
+    bindSliderAndInput('escalationSlider', 'escalationRate', 'escalationRate');
+
+    document.getElementById('strictExcelFormula').addEventListener('change', (e) => {
+      state.strictExcelFormula = e.target.checked;
+      updateDashboard();
+    });
+
+    // Event Listeners for Unit Package Inputs
+    document.querySelectorAll('.unit-input').forEach(input => {
+      input.addEventListener('input', (e) => {
+        const unitIdx = parseInt(e.target.dataset.unit, 10);
+        const field = e.target.dataset.field;
+        const val = parseFloat(e.target.value);
+        if (!isNaN(val) && val >= 0) {
+          state.units[unitIdx][field] = val;
+          updateDashboard();
+        }
+      });
+    });
+
+    // Tab Switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = parseInt(btn.dataset.tab, 10);
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('bg-white', 'text-emerald-700', 'shadow-sm');
+          b.classList.add('text-slate-600');
+        });
+        btn.classList.add('bg-white', 'text-emerald-700', 'shadow-sm');
+        btn.classList.remove('text-slate-600');
+        updateDashboard();
+      });
+    });
+
+    // Chart Unit Dropdown
+    document.getElementById('chartUnitSelector').addEventListener('change', () => {
+      updateDashboard();
+    });
+
+    // Reset Defaults Button
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(DEFAULTS));
+      document.getElementById('rentPerSqft').value = state.rentPerSqft;
+      document.getElementById('rentSlider').value = state.rentPerSqft;
+      document.getElementById('appreciationRate').value = state.appreciationRate;
+      document.getElementById('appreciationSlider').value = state.appreciationRate;
+      document.getElementById('escalationRate').value = state.escalationRate;
+      document.getElementById('escalationSlider').value = state.escalationRate;
+      document.getElementById('strictExcelFormula').checked = false;
+
+      document.querySelectorAll('.unit-input').forEach(input => {
+        const unitIdx = parseInt(input.dataset.unit, 10);
+        const field = input.dataset.field;
+        input.value = state.units[unitIdx][field];
+      });
+
+      updateDashboard();
+    });
+
+    // Export CSV Button
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const unit = state.units[activeTab];
+      const schedule = calculateUnitSchedule(activeTab);
+      const headers = ['Year', 'Rent/Month (INR)', 'Total Annual Rent (INR)', 'Total Rental Income (INR)', 'Property Value (INR)', 'Capital Appreciation (INR)', 'Net Gain (INR)', 'Net Profit (INR)'];
+      const csvRows = [
+        [`Unit: ${unit.name}`, `Carpet Area: ${unit.area} sq.ft`, `Package Price: ${unit.price}`, `Base Rent: ${state.rentPerSqft}/sq.ft`, `Appreciation: ${state.appreciationRate}%`, `3-Yr Escalation: ${state.escalationRate}%`],
+        [],
+        headers,
+        ...schedule.map(r => [
+          r.year,
+          r.rentPerMonth.toFixed(2),
+          r.annualRent.toFixed(2),
+          r.cumulativeRent.toFixed(2),
+          r.propertyValue.toFixed(2),
+          r.capitalAppreciation.toFixed(2),
+          r.netGain.toFixed(2),
+          r.netProfit.toFixed(2)
+        ])
+      ];
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + csvRows.map(e => e.join(',')).join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `Rental_Calculation_${unit.area}sqft.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    // Initial render
+    updateDashboard();
+  </script>
+</body>
+</html>
